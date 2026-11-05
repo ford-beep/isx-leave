@@ -1628,3 +1628,45 @@ if (data.length === 0) {
 
   return ok(`Synced ${data.length} BOT holidays for ${year}.`);
 }
+
+export async function setCompanyLeaveVisibilityAction(
+  _prev: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const me = await requireAdmin();
+
+  const enabled =
+    String(formData.get("enabled") ?? "false") ===
+    "true";
+
+  try {
+    await withUser(me.id, (db) =>
+      db.query(
+        `
+          insert into app_settings (key, value)
+          values (
+            'show_company_leave_to_employees',
+            $1::jsonb
+          )
+          on conflict (key)
+          do update set
+            value = excluded.value,
+            updated_at = now()
+        `,
+        [JSON.stringify(enabled)],
+      ),
+    );
+  } catch (e) {
+    return fail(e);
+  }
+
+  revalidateAdmin();
+  revalidatePath("/dashboard");
+  revalidatePath("/calendar");
+
+  return ok(
+    enabled
+      ? "Employees can now see coworkers' approved leave dates."
+      : "Employees can now see only their own approved leave dates.",
+  );
+}

@@ -14,6 +14,7 @@ import {
   getOfficeDays,
   getWorkSchedule,
   getAllowNextYearLeave,
+  getSetting,
 } from "@/lib/queries";
 import { Card, CardHead } from "@/components/ui";
 import { MonthCalendar } from "@/components/MonthCalendar";
@@ -70,6 +71,7 @@ const visibleEnd =
     activities,
     canManageActivities,
     birthdays,
+    showCompanyLeaveToEmployees,
   ] = await Promise.all([
     getOfficeDays(me.id),
     getHolidaysInRange(
@@ -86,6 +88,7 @@ getCompanyLeaveCalendarRange(
     getCalendarActivities(me.id, year, month),
     canManageCalendarActivities(me.id),
     getCalendarBirthdays(me.id),
+    getSetting(me.id, "show_company_leave_to_employees"),
   ]);
 
 const monthPrefix =
@@ -166,11 +169,18 @@ const monthHolidays =
           </Card>
 
 <Card>
-  <CardHead title="Company leave" />
+  <CardHead
+    title={
+      showCompanyLeaveToEmployees === true
+        ? "Company leave"
+        : "Your leave"
+    }
+  />
   <div className="card-body">
     <p className="muted-sm">
-      Approved leave is visible to the team by name and date only.
-      Leave type, reason and other private details remain hidden.
+      {showCompanyLeaveToEmployees === true
+        ? "Approved leave is visible to employees by name and date only. Leave type, reason and other private details remain hidden."
+        : "Only your own approved leave is shown on this calendar. Coworkers' leave dates remain private."}
     </p>
   </div>
 </Card>

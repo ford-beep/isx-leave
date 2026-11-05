@@ -5,6 +5,7 @@ import { OfficeDaysForm } from "./OfficeDaysForm";
 import { HolidaySettings } from "./HolidaySettings";
 import { DefaultEntitlementForm } from "./DefaultEntitlementForm";
 import { NextYearLeaveSetting } from "./NextYearLeaveSetting";
+import { CompanyLeaveVisibilitySetting } from "./CompanyLeaveVisibilitySetting";
 
 export const dynamic = "force-dynamic";
 
@@ -23,11 +24,13 @@ export default async function SettingsPage({
   holidays,
   defaultEntitlement,
   allowNextYearLeave,
+  showCompanyLeaveToEmployees,
 ] = await Promise.all([
   getOfficeDays(me.id),
   getHolidays(me.id, holidayYear),
   getSetting(me.id, "default_annual_entitlement"),
   getSetting(me.id, "allow_next_year_leave"),
+  getSetting(me.id, "show_company_leave_to_employees"),
 ]);
 
   return (
@@ -39,12 +42,16 @@ export default async function SettingsPage({
         </div>
       </div>
 
-      <div className="section">
-  <NextYearLeaveSetting
-    enabled={allowNextYearLeave === true}
-    currentYear={Number(today.slice(0, 4))}
-  />
-</div>
+      <div className="section stack">
+        <NextYearLeaveSetting
+          enabled={allowNextYearLeave === true}
+          currentYear={Number(today.slice(0, 4))}
+        />
+
+        <CompanyLeaveVisibilitySetting
+          enabled={showCompanyLeaveToEmployees === true}
+        />
+      </div>
 
       <div className="grid-2">
         <div className="stack">
