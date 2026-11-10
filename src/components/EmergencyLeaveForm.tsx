@@ -56,6 +56,52 @@ export function EmergencyLeaveForm({
         </select>
       </Field>
 
+      <Field
+        label="Leave type"
+        htmlFor="leaveType"
+        error={errorFor("leaveType")}
+        hint="Choose which leave balance should be used for this emergency leave."
+      >
+        <select
+          id="leaveType"
+          name="leaveType"
+          className="select"
+          required
+          defaultValue="annual"
+        >
+          <option value="annual">
+            Annual Leave
+          </option>
+          <option value="comp_day">
+            Comp Day
+          </option>
+        </select>
+      </Field>
+
+      <Field
+        label="Duration"
+        htmlFor="leaveSession"
+        error={errorFor("leaveSession")}
+      >
+        <select
+          id="leaveSession"
+          name="leaveSession"
+          className="select"
+          required
+          defaultValue="full_day"
+        >
+          <option value="full_day">
+            Full Day
+          </option>
+          <option value="morning">
+            Half Day — Morning
+          </option>
+          <option value="afternoon">
+            Half Day — Afternoon
+          </option>
+        </select>
+      </Field>
+
       <div className="grid-2">
         <Field
           label="Start date"

@@ -288,6 +288,12 @@ if (
 
 const emergencyLeaveSchema = z.object({
   employeeId: z.string().uuid(),
+  leaveType: z.enum(["annual", "comp_day"]),
+  leaveSession: z.enum([
+    "full_day",
+    "morning",
+    "afternoon",
+  ]),
   startDate: z.string().regex(
     /^\d{4}-\d{2}-\d{2}$/,
     "Choose a start date.",
@@ -315,6 +321,12 @@ export async function createEmergencyLeaveAction(
     employeeId: String(
       formData.get("employeeId") ?? "",
     ),
+    leaveType: String(
+      formData.get("leaveType") ?? "annual",
+    ),
+    leaveSession: String(
+      formData.get("leaveSession") ?? "full_day",
+    ),
     startDate: String(
       formData.get("startDate") ?? "",
     ),
@@ -337,6 +349,17 @@ export async function createEmergencyLeaveAction(
   }
 
   const d = parsed.data;
+  const leaveTypeLabel =
+    d.leaveType === "comp_day"
+      ? "Comp Day"
+      : "Annual Leave";
+
+  const leaveSessionLabel =
+    d.leaveSession === "morning"
+      ? "Half Day — Morning"
+      : d.leaveSession === "afternoon"
+        ? "Half Day — Afternoon"
+        : "Full Day";
 
 let requestId: string;
 
@@ -346,6 +369,7 @@ try {
       `insert into leave_requests (
          employee_id,
          leave_type,
+         leave_session,
          start_date,
          end_date,
          reason,
@@ -353,15 +377,18 @@ try {
        )
        values (
          $1,
-         'annual',
-         $2::date,
-         $3::date,
-         $4,
+         $2,
+         $3,
+         $4::date,
+         $5::date,
+         $6,
          'pending'
        )
        returning id`,
       [
         d.employeeId,
+        d.leaveType,
+        d.leaveSession,
         d.startDate,
         d.endDate,
         d.reason,
@@ -389,11 +416,12 @@ try {
           <p>Hi ${employee.name},</p>
 
           <p>
-            <strong>${me.name}</strong> added an emergency annual leave
+            <strong>${me.name}</strong> added an emergency ${leaveTypeLabel}
             request for you.
           </p>
 
           <p>
+            <strong>Duration:</strong> ${leaveSessionLabel}<br />
             <strong>Start:</strong> ${d.startDate}<br />
             <strong>End:</strong> ${d.endDate}<br />
             <strong>Reason:</strong> ${d.reason}<br />
