@@ -171,15 +171,7 @@ getCompanyLeaveCalendarRange(
 
       {/* Dashboard content */}
       <div className={isChristmas ? "dashboard-christmas-content" : ""}>
-        {/* Christmas Gingerbread */}
-        {isChristmas && (
-          <div className="christmas-greeting-row" aria-hidden="true">
-            <ChristmasGingerbread />
-
-            <div className="christmas-sparkle christmas-sparkle-1">✦</div>
-            <div className="christmas-sparkle christmas-sparkle-2">✦</div>
-          </div>
-        )}
+       
 
 {/* Greeting */}
 <div className="page-head">
@@ -232,13 +224,31 @@ getCompanyLeaveCalendarRange(
 
         {/* KPI */}
         <div className="kpis">
-          <Kpi
-            label="Annual entitlement"
-            value={balance.entitlement}
-            unit="days"
-            sub={`For ${year}`}
-          />
+          {isChristmas ? (
+  <div className="kpi christmas-annual-kpi">
+    <div className="christmas-annual-kpi-content">
+      <div className="kpi-label">Annual entitlement</div>
 
+      <div className="kpi-value">
+        {balance.entitlement}
+        <span className="unit">days</span>
+      </div>
+
+      <div className="kpi-sub">For {year}</div>
+    </div>
+
+    <div className="christmas-annual-gingerbread" aria-hidden="true">
+      <ChristmasGingerbread />
+    </div>
+  </div>
+) : (
+  <Kpi
+    label="Annual entitlement"
+    value={balance.entitlement}
+    unit="days"
+    sub={`For ${year}`}
+  />
+)}
           <Kpi
             label="Used"
             value={balance.approved}

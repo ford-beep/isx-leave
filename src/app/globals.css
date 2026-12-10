@@ -1501,16 +1501,6 @@ table.tbl .actions { display: flex; gap: 6px; justify-content: flex-end; }
 }
 /* ---------- Gingerbread ---------- */
 
-.christmas-greeting-row {
-  position: absolute;
-  z-index: 8;
-  top: -18px;
-  left: 245px;
-  width: 105px;
-  height: 105px;
-  pointer-events: none;
-}
-
 .christmas-gingerbread-animation {
   width: 105px;
   height: 105px;
@@ -1518,6 +1508,36 @@ table.tbl .actions { display: flex; gap: 6px; justify-content: flex-end; }
   filter: drop-shadow(0 8px 10px rgba(96, 0, 0, 0.18));
 }
 
+/* ---------- Christmas Annual KPI ---------- */
+
+.christmas-annual-kpi {
+  position: relative;
+  overflow: hidden;
+}
+
+.christmas-annual-kpi-content {
+  position: relative;
+  z-index: 2;
+  padding-right: 95px;
+}
+
+.christmas-annual-gingerbread {
+  position: absolute;
+  z-index: 1;
+
+  right: 10px;
+  bottom: -8px;
+
+  width: 100px;
+  height: 100px;
+
+  pointer-events: none;
+}
+
+.christmas-annual-gingerbread .christmas-gingerbread-animation {
+  width: 100%;
+  height: 100%;
+}
 
 /* ---------- Snow ---------- */
 
@@ -1714,13 +1734,6 @@ table.tbl .actions { display: flex; gap: 6px; justify-content: flex-end; }
 /* Slightly more breathing room under the Christmas header */
 .dashboard-christmas .page-head {
   margin-bottom: 22px;
-}
-
-/* Tablet */
-@media (max-width: 1100px) {
-  .christmas-greeting-row {
-    left: 225px;
-  }
 }
 
 
@@ -2040,19 +2053,24 @@ table.tbl .actions { display: flex; gap: 6px; justify-content: flex-end; }
     display: none;
   }
 
-  .christmas-greeting-row {
-    top: -60px;
-    left: auto;
-    right: 8px;
-    width: 72px;
-    height: 72px;
-  }
-
   .christmas-gingerbread-animation {
     width: 72px;
     height: 72px;
   }
+
+  .christmas-annual-kpi-content {
+    padding-right: 72px;
+  }
+
+  .christmas-annual-gingerbread {
+    width: 76px;
+    height: 76px;
+    right: 6px;
+    bottom: -4px;
+  }
 }
+
+
 
 /* =========================================================
    Halloween Dashboard — preview

@@ -217,6 +217,22 @@ const MAP: Array<
   ],
 
   // ---------------------------------------------------------
+  // Sick Leave
+  // ---------------------------------------------------------
+
+  [
+    /SICK_LEAVE_ANNUAL_LIMIT:(-?[\d.]+):([\d.]+)/,
+    (m) => ({
+      message: `This employee only has ${fmt(
+        m[1],
+      )} sick leave day(s) remaining this year, but this entry requires ${fmt(
+        m[2],
+      )}.`,
+      field: "endDate",
+    }),
+  ],
+
+  // ---------------------------------------------------------
   // Request status / approval
   // ---------------------------------------------------------
 

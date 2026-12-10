@@ -23,13 +23,13 @@ export function getDashboardSeason(today: string): DashboardSeason {
 
   const monthDay = today.slice(5, 10);
 
-  // New Year: Dec 26 – Jan 5
-  if (monthDay >= "12-26" || monthDay <= "01-05") {
+  // New Year: Jan 01 – Jan 5
+  if (monthDay >= "01-01" && monthDay <= "01-05") {
     return "new-year";
   }
 
-  // Christmas: Dec 15 – Dec 25
-  if (monthDay >= "12-15" && monthDay <= "12-25") {
+  // Christmas: Dec 12 – Dec 31
+  if (monthDay >= "12-12" && monthDay <= "12-31") {
     return "christmas";
   }
 
