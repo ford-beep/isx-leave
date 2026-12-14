@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getAutomaticWorkMode } from "@/lib/workSchedule";
 import { WorkModeToggle } from "./WorkModeToggle";
 import {
   companyToday,
@@ -100,6 +101,12 @@ export function MonthCalendar({
     .filter((h) => h.active)
     .map((h) => [h.date, h]),
   );
+
+  const holidayDates = new Set(
+  holidays
+    .filter((h) => h.active)
+    .map((h) => h.date),
+);
 
   function shouldShowLeave(date: string) {
   const dt = parseISO(date);
@@ -311,21 +318,21 @@ const cells = monthGrid(year, month - 1);
 
             const isWorkingDay = officeSet.has(dt.getUTCDay());
 
-            const explicitWorkMode =
-              workModeByDate.get(date);
+const explicitWorkMode =
+  workModeByDate.get(date);
 
-            // Default:
-            // Monday + Tuesday = Office
-            // Wednesday-Friday = WFH
-            // Explicit Admin override always wins.
-            const defaultWorkMode =
-              dt.getUTCDay() === 1 ||
-              dt.getUTCDay() === 2
-                ? "office"
-                : "wfh";
+// Automatic schedule:
+// 2 Office days per week.
+// Holidays shift the Office day forward.
+// Explicit Admin override always wins.
+const automaticWorkMode =
+  getAutomaticWorkMode(
+    date,
+    holidayDates,
+  );
 
-            const workMode =
-              explicitWorkMode ?? defaultWorkMode;
+const workMode =
+  explicitWorkMode ?? automaticWorkMode;
 
             const isOffice =
               isWorkingDay && workMode === "office";
@@ -414,9 +421,10 @@ const cells = monthGrid(year, month - 1);
   initialLimit={3}
 />
 
-                {dayBirthdays
-                  .slice(0, 2)
-                  .map((person) => (
+                {inMonth &&
+  dayBirthdays
+    .slice(0, 2)
+    .map((person) => (
                     <div
                       key={`birthday-${person.id}`}
                       className="cal-tag birthday"
@@ -426,7 +434,7 @@ const cells = monthGrid(year, month - 1);
                     </div>
                   ))}
 
-                {dayBirthdays.length > 2 && (
+                {inMonth && dayBirthdays.length > 2 && (
                   <div
                     className="cal-tag more"
                     title={dayBirthdays

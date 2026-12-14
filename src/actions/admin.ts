@@ -8,6 +8,14 @@
  * error — the actual enforcement is the RLS policy set, which would reject
  * these statements for a non-admin even if this guard were deleted.
  */
+import {
+  addDays,
+  parseISO,
+} from "@/lib/date";
+
+import {
+  getAutomaticWorkMode,
+} from "@/lib/workSchedule";
 import { sendEmail } from "@/lib/email";
 import {
   getActiveAdminEmails,
@@ -940,18 +948,42 @@ export async function setWorkModeAction(
       if (previousResult.rows[0]) {
         previousMode = previousResult.rows[0].mode;
       } else {
-        const defaultResult = await db.query<{
-          is_office: boolean;
-        }>(
-          `
-          select app.is_office_day($1::date) as is_office
-          `,
-          [date],
-        );
+        const dt = parseISO(date);
+const dow = dt.getUTCDay();
 
-        previousMode = defaultResult.rows[0]?.is_office
-          ? "office"
-          : "wfh";
+const daysFromMonday =
+  dow === 0 ? 6 : dow - 1;
+
+const weekStart =
+  addDays(date, -daysFromMonday);
+
+const weekEnd =
+  addDays(weekStart, 4);
+
+const holidayResult = await db.query<{
+  holiday_date: string;
+}>(
+  `
+  select holiday_date::text as holiday_date
+  from public.holidays
+  where active
+    and holiday_date >= $1::date
+    and holiday_date <= $2::date
+  `,
+  [weekStart, weekEnd],
+);
+
+const holidayDates = new Set(
+  holidayResult.rows.map(
+    (row) => row.holiday_date,
+  ),
+);
+
+previousMode =
+  getAutomaticWorkMode(
+    date,
+    holidayDates,
+  );
       }
 
       // Nothing actually changed → don't create a fake audit event.
